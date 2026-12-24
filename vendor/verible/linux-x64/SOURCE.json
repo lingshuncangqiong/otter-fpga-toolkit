@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/chipsalliance/verible",
+  "asset_tag": "v0.0-4214-gce503962",
+  "asset_url": "https://github.com/chipsalliance/verible/releases/download/v0.0-4214-gce503962/verible-v0.0-4214-gce503962-linux-static-x86_64.tar.gz",
+  "asset_sha256": "031162c51cf6472b94a1ef7d5850f7646e365ac31bb6e7fe58ad3eaf18384650",
+  "reported_binary_version": "Version\tv0.0-4214-gce503962\nCommit-Timestamp\t2026-09-13T10:19:23Z\nBuilt\t2026-09-13T10:22:10Z",
+  "evaluation_date": "2026-10-02",
+  "platform": "linux-x64",
+  "binary_sha256": "45c848e14397e6b8ca3e0dc3ab9c383850b9c26acf86de772f9be22c32ff1cc4"
+}
