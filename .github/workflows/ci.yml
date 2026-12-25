@@ -17,5 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Ensure Linux Verible binary is executable
+        if: runner.os == 'Linux'
+        run: chmod +x vendor/verible/linux-x64/verible-verilog-syntax
       - name: Run syntax check and unit tests
         run: npm run check

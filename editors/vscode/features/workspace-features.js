@@ -9,7 +9,7 @@ const {
     maskNonCode,
     qualifiedNameAtOffset
 } = rtlParser;
-const {createIncludeResolver, isExcludedPath} = require('../../../src/core/rtl/include-resolver');
+const {createIncludeResolver, isExcludedDirName} = require('../../../src/core/rtl/include-resolver');
 const {findVivadoPrimitiveSource, parseVendorMetadata} = require('../../../src/core/rtl/vendor-metadata');
 const {declNames, parseDeclBody} = require('../../../src/core/formatter/interface-renderer');
 
@@ -435,6 +435,30 @@ function parseExcludeDirNames(glob) {
         else if (clean && clean.length > 1) names.add(clean.toLowerCase());
     }
     return [...names];
+}
+
+function isExcludedWorkspacePath(filePath, workspaceRoots, excludeDirs) {
+    if (!filePath) return true;
+    const matchingRoot = (workspaceRoots || []).find(root => isPathInside(filePath, root));
+    if (matchingRoot) {
+        const rel = path.relative(path.resolve(matchingRoot), path.resolve(filePath));
+        const segments = rel.split(/[\\/]+/);
+        for (let i = 0; i < segments.length - 1; i++) {
+            const seg = segments[i];
+            if (!seg || seg === '.') continue;
+            if (isExcludedDirName(seg)) return true;
+            if (excludeDirs && excludeDirs.has(seg.toLowerCase())) return true;
+        }
+        return false;
+    }
+    const rawSegments = String(filePath).split(/[\\/]+/);
+    for (let i = 0; i < rawSegments.length - 1; i++) {
+        const seg = rawSegments[i];
+        if (!seg || seg === '.' || /^[A-Za-z]:$/.test(seg)) continue;
+        if (isExcludedDirName(seg)) return true;
+        if (excludeDirs && excludeDirs.has(seg.toLowerCase())) return true;
+    }
+    return false;
 }
 
 function buildIncludeResolverOptions(fromFile, index, extraOptions = {}) {
@@ -1060,7 +1084,7 @@ class WorkspaceModuleIndex {
             const docArg = options.document || null;
             const openDoc = docArg || getOpenRtlDocumentByKey(fileKey);
             const shouldCheckDiskExclusion = !openDoc;
-            if (shouldCheckDiskExclusion && changedPath && (isExcludedPath(changedPath, excludeDirs) || !isSafePathUnderRoots(changedPath, roots))) {
+            if (shouldCheckDiskExclusion && changedPath && (isExcludedWorkspacePath(changedPath, roots, excludeDirs) || !isSafePathUnderRoots(changedPath, roots))) {
                 const removed = this._removeFileFromIndex(targetCache, fileKey);
                 if (removed.existed) {
                     targetCache.fileCount = Math.max(0, (targetCache.fileCount || 0) - 1);

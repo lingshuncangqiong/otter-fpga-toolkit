@@ -27,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Ensure Linux Verible binary is executable
+        run: chmod +x vendor/verible/linux-x64/verible-verilog-syntax
       - name: Install devDependencies (@vscode/vsce 4+)
         run: npm install --no-audit --no-fund
       - name: Run syntax check and unit tests

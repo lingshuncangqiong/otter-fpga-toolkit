@@ -893,3 +893,48 @@ test('WorkspaceModuleIndex 跨构建缓存 findVivadoPrimitiveSource 查找结�
         vscodeMock.workspace.fs = origFs;
     }
 });
+
+test('WorkspaceModuleIndex.updateFile 位于 work/ 父目录下的工程仍正常增量索引，仅排除工程内 work/ 子目录', async () => {
+    const pathMod = require('node:path');
+    const wsRoot = pathMod.resolve(process.platform === 'win32' ? 'D:/work/my_fpga_proj' : '/home/runner/work/my_fpga_proj');
+    const rtlUri = vscodeMock.Uri.file(pathMod.join(wsRoot, 'rtl', 'mod_work_ok.sv'));
+    const innerWorkUri = vscodeMock.Uri.file(pathMod.join(wsRoot, 'work', 'sim_tmp.sv'));
+
+    const diskFiles = new Map([
+        [rtlUri.fsPath, 'module mod_work_ok(input logic i_clk, output logic o_v1); endmodule\n'],
+        [innerWorkUri.fsPath, 'module sim_tmp(input logic i_clk); endmodule\n']
+    ]);
+    const origFolders = vscodeMock.workspace.workspaceFolders;
+    const origFindFiles = vscodeMock.workspace.findFiles;
+    const origFs = vscodeMock.workspace.fs;
+    vscodeMock.workspace.workspaceFolders = [{uri: vscodeMock.Uri.file(wsRoot)}];
+    vscodeMock.workspace.findFiles = async include => include.includes('xci') ? [] : [rtlUri];
+    vscodeMock.workspace.fs = {
+        async stat(uri) {
+            const content = diskFiles.get(uri.fsPath);
+            if (content === undefined) throw Object.assign(new Error('ENOENT'), {code: 'ENOENT'});
+            return {size: Buffer.byteLength(content)};
+        },
+        async readFile(uri) {
+            const content = diskFiles.get(uri.fsPath);
+            if (content === undefined) throw Object.assign(new Error('ENOENT'), {code: 'ENOENT'});
+            return Buffer.from(content, 'utf8');
+        }
+    };
+
+    try {
+        const indexer = new features.WorkspaceModuleIndex();
+        await indexer.get();
+        diskFiles.set(rtlUri.fsPath, 'module mod_work_ok(input logic i_clk, output logic o_v2); endmodule\n');
+        await indexer.updateFile(rtlUri);
+        await indexer.updateFile(innerWorkUri);
+
+        const idx = await indexer.get();
+        assert.deepEqual(idx.byName.get('mod_work_ok')[0].ports.map(p => p.name), ['i_clk', 'o_v2']);
+        assert.equal(idx.byName.has('sim_tmp'), false, 'workspace-internal work/ directory must still be excluded');
+    } finally {
+        vscodeMock.workspace.workspaceFolders = origFolders;
+        vscodeMock.workspace.findFiles = origFindFiles;
+        vscodeMock.workspace.fs = origFs;
+    }
+});

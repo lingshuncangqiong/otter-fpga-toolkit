@@ -2,6 +2,12 @@
 
 All notable changes to **Otter FPGA Toolkit - 水獭FPGA工具集** are documented in this file.
 
+## [2.2.1] - 2026-12-25
+
+### Fixed
+- **工作区位于 `work/` 等祖先目录时的增量索引误排除修复**：增量更新（`updateFile`）改为仅相对工作区根检查排除目录，不再因工程父路径包含 `work`（如 `D:/work/my_proj` 或 `/home/runner/work/...`）而丢弃文件索引。
+- **Linux x64 仓库可执行权限与双平台 OIDC 自动发布**：固定 `vendor/verible/linux-x64/verible-verilog-syntax` 的 Git `100755` 可执行位，并接入 GitHub Actions Trusted Publishing 自动同步发布 `win32-x64` 与 `linux-x64` 双平台包。
+
 ## [2.2.0] - 2026-12-24
 
 ### Added

@@ -584,7 +584,7 @@ test('manifest 保留命令和快捷键，并贡献层次树及提示设置', ()
         'verilogInstantiate.workspaceIndexExclude', 'verilogInstantiate.iverilogIgnoreMissingModule',
         'verilogInstantiate.includePaths', 'otterFpga.enableCodingDiagnostics', 'otterFpga.edaCompatProfile'
     ]);
-    assert.equal(manifest.version, '2.2.0');
+    assert.equal(manifest.version, '2.2.1');
     assert.ok(manifest.activationEvents.includes('onCommand:otter-fpga-toolkit.formatFile'));
     assert.ok(!manifest.activationEvents.includes('onCommand:otter-fpga-toolkit.openWorkorder'));
     assert.ok(!manifest.activationEvents.includes('onCommand:otter-fpga-toolkit.openWorkorderExternal'));

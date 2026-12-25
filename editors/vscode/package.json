@@ -3,7 +3,7 @@
   "displayName": "Otter FPGA Toolkit - 水獭FPGA工具集",
   "description": "FPGA Verilog/SystemVerilog 开发工具集：一键例化、CST 排版、多编译器 Linter、跨文件跳转/Hover/大纲/引用、多 EDA 兼容预检与 WaveDrom 波形预览",
   "icon": "media/icon.png",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "publisher": "Otter-xiaoxiaoxuwang",
   "repository": {
     "type": "git",
