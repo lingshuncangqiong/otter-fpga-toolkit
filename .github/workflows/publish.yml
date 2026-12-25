@@ -1,0 +1,52 @@
+name: Publish VS Code Marketplace
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target platform(s) to publish
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - win32-x64
+          - linux-x64
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install devDependencies (@vscode/vsce 4+)
+        run: npm install --no-audit --no-fund
+      - name: Run syntax check and unit tests
+        run: npm run check
+      - name: Package release VSIX
+        env:
+          TARGET_PLATFORM: ${{ inputs.platform || 'all' }}
+        run: |
+          if [ "$TARGET_PLATFORM" = "all" ]; then
+            npm run package:vsix:release
+          else
+            npm run package:vsix:release -- "$TARGET_PLATFORM"
+          fi
+      - name: Publish VSIX via OIDC Trusted Publishing
+        run: |
+          shopt -s nullglob
+          VSIX_FILES=(out/*.vsix)
+          if [ ${#VSIX_FILES[@]} -eq 0 ]; then
+            echo "No VSIX artifacts found in out/" >&2
+            exit 1
+          fi
+          echo "Publishing: ${VSIX_FILES[*]}"
+          npx vsce publish --oidc --skip-duplicate --packagePath "${VSIX_FILES[@]}"
